@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POWER OR CURSE</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="logo">POWER <span>OR</span> CURSE</div>
+        <div class="online-status">
+            <span class="online-dot"></span> ONLINE GAME
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <p class="eyebrow">THE ULTIMATE ABILITY BATTLE</p>
+            <h1>POWER <span>OR</span> CURSE</h1>
+            <p class="subtitle">Любая способность имеет свою цену.</p>
+        </section>
+
+        <section class="game-panel">
+            <h2>ОНЛАЙН-ДУЭЛЬ</h2>
+            <p class="description">
+                Создай способность или присоединись к комнате друга.
+            </p>
+
+            <div class="game-grid">
+                <div class="game-box">
+                    <div class="number">01</div>
+                    <h3>СОЗДАТЬ КОМНАТУ</h3>
+                    <p>Ты создаёшь способность.</p>
+
+                    <label for="powerInput">ТВОЯ СПОСОБНОСТЬ</label>
+                    <textarea id="powerInput"
+                        placeholder="Например: управление временем..."
+                        maxlength="300"></textarea>
+
+                    <button id="createBtn" class="main-btn">
+                        СОЗДАТЬ КОМНАТУ
+                    </button>
+                </div>
+
+                <div class="game-box">
+                    <div class="number">02</div>
+                    <h3>ВОЙТИ В КОМНАТУ</h3>
+                    <p>Введи код комнаты друга.</p>
+
+                    <label for="roomInput">КОД КОМНАТЫ</label>
+                    <input id="roomInput"
+                        type="text"
+                        placeholder="Например: A7K92B"
+                        maxlength="6">
+
+                    <button id="joinBtn" class="secondary-btn">
+                        ПРИСОЕДИНИТЬСЯ
+                    </button>
+                </div>
+            </div>
+
+            <div id="roomInfo" class="room-info hidden">
+                <p class="small-title">ТВОЯ КОМНАТА</p>
+                <div id="roomCode" class="room-code">------</div>
+                <button id="copyBtn" class="copy-btn">КОПИРОВАТЬ КОД</button>
+                <p id="waitingText">Ожидаем второго игрока...</p>
+            </div>
+
+            <div id="debuffArea" class="debuff-area hidden">
+                <div class="number">YOUR TURN</div>
+                <h3>ПРИДУМАЙ ДЕБАФ</h3>
+                <p>Способность первого игрока:</p>
+                <div id="shownPower" class="shown-power"></div>
+
+                <label for="debuffInput">ТВОЙ ДЕБАФ</label>
+                <textarea id="debuffInput"
+                    placeholder="Например: способность работает только во сне..."
+                    maxlength="300"></textarea>
+
+                <button id="debuffBtn" class="main-btn">
+                    СОЗДАТЬ КАРТОЧКУ
+                </button>
+            </div>
+
+            <div id="resultArea" class="result-area hidden">
+                <p class="small-title">ВАША ОБЩАЯ КАРТОЧКА</p>
+                <div class="result-card">
+                    <div class="card-label">POWER</div>
+                    <h3 id="resultPower"></h3>
+                    <div class="card-divider"></div>
+                    <div class="card-label curse-label">CURSE</div>
+                    <h3 id="resultDebuff"></h3>
+                </div>
+                <p class="success-text">КАРТОЧКА СОЗДАНА!</p>
+            </div>
+
+            <div id="message" class="message">
+                Подключись к игре, чтобы начать.
+            </div>
+        </section>
+
+        <footer>
+            POWER OR CURSE <span>© 2026</span>
+        </footer>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="script.js"></script>
+</body>
+</html>
