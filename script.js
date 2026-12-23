@@ -1,4 +1,3 @@
-
 // ======================================
 // POWER OR CURSE — ONLINE MULTIPLAYER
 // ======================================
@@ -9,11 +8,18 @@ const SUPABASE_URL = "https://mybewbtxallxzcaiigdm.supabase.co";
 
 // Вставь сюда свой Publishable key.
 // НЕ вставляй Secret key!
-const SUPABASE_KEY = "ВСТАВЬ_СЮДА_PUBLISHABLE_KEY";
+const SUPABASE_KEY = "sb_publishable_16Xx6n19NCuVJ9L514Xnow_IamwbtS0";
 
 const db = window.supabase.createClient(
     SUPABASE_URL,
-    SUPABASE_KEY
+    SUPABASE_KEY,
+    {
+        auth: {
+            persistSession: false,
+            autoRefreshToken: false,
+            detectSessionInUrl: false
+        }
+    }
 );
 
 // ======================================
@@ -42,12 +48,16 @@ const resultDebuff = document.getElementById("resultDebuff");
 
 const message = document.getElementById("message");
 
+// ======================================
+// 3. GAME VARIABLES
+// ======================================
+
 let currentRoom = null;
 let currentRole = null;
 let roomChannel = null;
 
 // ======================================
-// 3. HELPERS
+// 4. HELPERS
 // ======================================
 
 function showMessage(text, error = false) {
@@ -60,7 +70,9 @@ function generateRoomCode() {
     let code = "";
 
     for (let i = 0; i < 6; i++) {
-        code += characters[Math.floor(Math.random() * characters.length)];
+        code += characters[
+            Math.floor(Math.random() * characters.length)
+        ];
     }
 
     return code;
@@ -76,6 +88,10 @@ function showCard(power, debuff) {
 
     showMessage("Карточка успешно создана!");
 }
+
+// ======================================
+// 5. REALTIME
+// ======================================
 
 function listenToRoom(code) {
     if (roomChannel) {
@@ -116,7 +132,7 @@ function listenToRoom(code) {
 }
 
 // ======================================
-// 4. CREATE ROOM — PLAYER 1
+// 6. CREATE ROOM — PLAYER 1
 // ======================================
 
 async function createRoom() {
@@ -133,7 +149,6 @@ async function createRoom() {
     try {
         let room = null;
 
-        // Пробуем создать уникальный код комнаты.
         for (let attempt = 0; attempt < 5; attempt++) {
             const code = generateRoomCode();
 
@@ -152,50 +167,61 @@ async function createRoom() {
                 break;
             }
 
-            // Повторяем только если код уже занят.
             if (error.code !== "23505") {
                 throw error;
             }
         }
 
         if (!room) {
-            throw new Error("Не удалось создать уникальную комнату.");
+            throw new Error(
+                "Не удалось создать уникальную комнату."
+            );
         }
 
         currentRoom = room;
         currentRole = "player1";
 
         roomCodeElement.textContent = room.room_code;
+
         roomInfo.classList.remove("hidden");
         debuffArea.classList.add("hidden");
         resultArea.classList.add("hidden");
 
-        waitingText.textContent = "Ожидаем второго игрока...";
+        waitingText.textContent =
+            "Ожидаем второго игрока...";
 
         listenToRoom(room.room_code);
 
-        showMessage("Комната создана! Отправь код другу.");
+        showMessage(
+            "Комната создана! Отправь код другу."
+        );
 
     } catch (error) {
-        console.error(error);
+        console.error("CREATE ROOM ERROR:", error);
+
         showMessage(
-            "Ошибка: " + (error.message || "не удалось создать комнату"),
+            "Ошибка создания: " +
+            (error.message || "неизвестная ошибка"),
             true
         );
+
     } finally {
         createBtn.disabled = false;
     }
 }
 
 // ======================================
-// 5. JOIN ROOM — PLAYER 2
+// 7. JOIN ROOM — PLAYER 2
 // ======================================
 
 async function joinRoom() {
     const code = roomInput.value.trim().toUpperCase();
 
     if (code.length !== 6) {
-        showMessage("Введи правильный 6-значный код!", true);
+        showMessage(
+            "Введи правильный 6-значный код!",
+            true
+        );
         return;
     }
 
@@ -217,14 +243,16 @@ async function joinRoom() {
         }
 
         if (room.status !== "waiting") {
-            showMessage("В этой комнате уже сыграли!", true);
+            showMessage(
+                "В этой комнате уже сыграли!",
+                true
+            );
             return;
         }
 
         currentRoom = room;
         currentRole = "player2";
 
-        // Показываем способность первого игрока.
         shownPower.textContent = room.player1_power;
 
         roomInfo.classList.add("hidden");
@@ -236,23 +264,29 @@ async function joinRoom() {
         showMessage("Ты присоединился к комнате!");
 
     } catch (error) {
-        console.error(error);
+        console.error("JOIN ROOM ERROR:", error);
+
         showMessage(
-            "Ошибка подключения: " + (error.message || "неизвестная ошибка"),
+            "Ошибка подключения: " +
+            (error.message || "неизвестная ошибка"),
             true
         );
+
     } finally {
         joinBtn.disabled = false;
     }
 }
 
 // ======================================
-// 6. SUBMIT DEBUFF — PLAYER 2
+// 8. SUBMIT DEBUFF — PLAYER 2
 // ======================================
 
 async function submitDebuff() {
     if (!currentRoom || currentRole !== "player2") {
-        showMessage("Сначала присоединись к комнате!", true);
+        showMessage(
+            "Сначала присоединись к комнате!",
+            true
+        );
         return;
     }
 
@@ -296,18 +330,21 @@ async function submitDebuff() {
         );
 
     } catch (error) {
-        console.error(error);
+        console.error("DEBUFF ERROR:", error);
+
         showMessage(
-            "Не удалось сохранить дебаф: " + (error.message || ""),
+            "Не удалось сохранить дебаф: " +
+            (error.message || "неизвестная ошибка"),
             true
         );
+
     } finally {
         debuffBtn.disabled = false;
     }
 }
 
 // ======================================
-// 7. COPY ROOM CODE
+// 9. COPY ROOM CODE
 // ======================================
 
 copyBtn.addEventListener("click", async () => {
@@ -316,30 +353,37 @@ copyBtn.addEventListener("click", async () => {
     try {
         await navigator.clipboard.writeText(code);
         showMessage("Код комнаты скопирован!");
-    } catch {
-        showMessage("Не удалось скопировать код.", true);
+
+    } catch (error) {
+        console.error(error);
+        showMessage(
+            "Не удалось скопировать код.",
+            true
+        );
     }
 });
 
 // ======================================
-// 8. BUTTON EVENTS
+// 10. BUTTON EVENTS
 // ======================================
 
 createBtn.addEventListener("click", createRoom);
 joinBtn.addEventListener("click", joinRoom);
 debuffBtn.addEventListener("click", submitDebuff);
 
-// Автоматически делаем буквы кода заглавными.
 roomInput.addEventListener("input", () => {
     roomInput.value = roomInput.value.toUpperCase();
 });
 
 // ======================================
-// 9. START
+// 11. START
 // ======================================
 
-if (SUPABASE_KEY === "sb_publishable_16Xx6n19NCuVJ9L514Xnow_IamwbtS0") {
-    showMessage("Сначала вставь Publishable key в script.js.");
+if (
+    !SUPABASE_KEY ||
+    SUPABASE_KEY === "sb_publishable_16Xx6n19NCuVJ9L514Xnow_IamwbtS0"
+) {
+    showMessage("Вставь Publishable key в script.js.");
 } else {
     showMessage("Supabase подключён. Можно играть!");
 }
